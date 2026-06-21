@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>NOVA Space Planning · Philippines Retail Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- 3D CANVAS -->
+  <canvas id="scene"></canvas>
+
+  <!-- SCANLINE / VIGNETTE FX -->
+  <div class="fx-vignette"></div>
+  <div class="fx-grid"></div>
+
+  <!-- BOOT / LOADING OVERLAY -->
+  <div id="boot-overlay">
+    <div class="boot-inner">
+      <div class="boot-logo">NOVA<span>·</span>SPACE PLANNING</div>
+      <div class="boot-bar"><div class="boot-bar-fill"></div></div>
+      <div class="boot-status" id="boot-status">Initializing satellite feed…</div>
+    </div>
+  </div>
+
+  <!-- TOP BAR -->
+  <header class="topbar glass">
+    <div class="topbar-left">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div class="brand-text">
+          <span class="brand-name">NOVA</span>
+          <span class="brand-sub">SPACE PLANNING INTELLIGENCE</span>
+        </div>
+      </div>
+      <nav class="breadcrumb" id="breadcrumb">
+        <span class="crumb active" data-crumb="overview">Philippines</span>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <div class="live-pill"><span class="dot"></span>LIVE FEED</div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <!-- LEFT DASHBOARD PANEL -->
+  <aside class="panel panel-left glass" id="dashboard-panel">
+    <div class="panel-header">
+      <h2 id="dash-title">Philippines Overview</h2>
+      <span class="panel-tag" id="dash-tag">NETWORK</span>
+    </div>
+
+    <div class="stat-grid" id="stat-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Stores</span>
+        <span class="stat-value" id="stat-total">15</span>
+      </div>
+      <div class="stat-card stat-green">
+        <span class="stat-label">Approved</span>
+        <span class="stat-value" id="stat-approved">0</span>
+      </div>
+      <div class="stat-card stat-amber">
+        <span class="stat-label">Pending</span>
+        <span class="stat-value" id="stat-pending">0</span>
+      </div>
+      <div class="stat-card stat-red">
+        <span class="stat-label">Issues</span>
+        <span class="stat-value" id="stat-issue">0</span>
+      </div>
+    </div>
+
+    <div class="panel-divider"></div>
+
+    <div class="region-list" id="region-list">
+      <div class="panel-subhead">Select Region</div>
+      <!-- injected region rows -->
+    </div>
+
+    <div class="panel-divider"></div>
+
+    <div class="legend">
+      <div class="panel-subhead">Planogram Status</div>
+      <div class="legend-row"><span class="dot dot-green"></span> Approved</div>
+      <div class="legend-row"><span class="dot dot-amber"></span> Pending Review</div>
+      <div class="legend-row"><span class="dot dot-red"></span> Needs Attention</div>
+    </div>
+  </aside>
+
+  <!-- RIGHT STORE DETAIL PANEL (slides in) -->
+  <aside class="panel panel-right glass" id="store-panel">
+    <button class="panel-close" id="store-close" aria-label="Close">✕</button>
+    <div class="store-status-chip" id="store-status-chip">Approved</div>
+    <h2 class="store-name" id="store-name">SM Manila</h2>
+    <div class="store-loc" id="store-loc">Manila, NCR</div>
+    <div class="store-coords" id="store-coords">14.5906° N, 120.9799° E</div>
+
+    <div class="store-meta-grid">
+      <div class="meta-item">
+        <span class="meta-label">Category</span>
+        <span class="meta-value" id="store-category">—</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Last Update</span>
+        <span class="meta-value" id="store-update">—</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Foot Traffic / wk</span>
+        <span class="meta-value" id="store-traffic">—</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Store Manager</span>
+        <span class="meta-value" id="store-manager">—</span>
+      </div>
+    </div>
+
+    <div class="panel-subhead photo-head">Photo Documentation</div>
+    <div class="photo-grid" id="photo-grid"></div>
+
+    <div class="store-nav">
+      <button class="btn btn-ghost" id="prev-store">← Previous Store</button>
+      <button class="btn btn-ghost" id="next-store">Next Store →</button>
+    </div>
+  </aside>
+
+  <!-- PHOTO LIGHTBOX -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" id="lightbox-close">✕</button>
+      <div class="lightbox-image" id="lightbox-image"></div>
+      <div class="lightbox-caption" id="lightbox-caption"></div>
+      <div class="lightbox-tabs" id="lightbox-tabs"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM TIMELINE BAR -->
+  <div class="timeline-bar glass" id="timeline-bar">
+    <div class="timeline-head">
+      <span class="panel-subhead no-margin">Planogram Timeline Simulation</span>
+      <span class="timeline-month" id="timeline-month">June 2026</span>
+    </div>
+    <div class="timeline-track-wrap">
+      <span class="timeline-edge">Jan 2026</span>
+      <input type="range" min="0" max="5" step="1" value="5" id="timeline-slider" class="timeline-slider" />
+      <span class="timeline-edge">Jun 2026</span>
+    </div>
+    <div class="timeline-ticks" id="timeline-ticks"></div>
+  </div>
+
+  <!-- BOTTOM-RIGHT ACTION CLUSTER -->
+  <div class="action-cluster">
+    <button class="btn btn-primary" id="btn-explore-region" style="display:none;">Explore Region ↓</button>
+    <button class="btn btn-secondary" id="btn-back-overview" style="display:none;">← Back to Philippines View</button>
+  </div>
+
+  <!-- LOADING / DRONE TRANSIT TOAST -->
+  <div class="transit-toast" id="transit-toast">
+    <div class="transit-spinner"></div>
+    <span id="transit-text">Repositioning drone camera…</span>
+  </div>
+
+  <!-- MOBILE/TABLET HINT -->
+  <div class="hud-hint" id="hud-hint">Drag to orbit · Scroll to zoom · Tap a pin</div>
+
+</div>
+
+<script src="data.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
